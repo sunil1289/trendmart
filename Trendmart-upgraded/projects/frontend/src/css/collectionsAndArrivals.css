@@ -1,0 +1,217 @@
+/* .page-title {
+  text-align: center;
+  margin: 1% 0% 0.5% 0%;
+  font-size: clamp(24px, 3.5vw, 40px);
+}
+
+.collections-section {
+  background-color: #f5f5f5;
+  padding: 1%;
+}
+
+.collections-cards {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.collections-cards .product-card {
+  min-width: 20%;
+  max-width: 25%;
+  margin: 2% 3%;
+  font-size: clamp(14px, 2.5vw, 26px);
+}
+
+@media (max-width: 768px) {
+  .collections-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .collections-cards .product-card {
+    min-width: 20%;
+    max-width: 50%;
+    margin: 10px 0;
+  }
+} */
+
+.page-title {
+  text-align: center;
+  margin: 1% 0% 0.5% 0%;
+  font-size: clamp(24px, 3.5vw, 40px);
+}
+
+.collections-page {
+  color: #1f2433;
+  animation: collections-in 0.4s ease;
+}
+
+.collections-page .arrivals-section,
+.collections-page .collections-section {
+  padding: clamp(2rem, 5vw, 3.5rem) clamp(0.75rem, 4vw, 3rem);
+}
+
+.collections-page .collections-section {
+  background: linear-gradient(180deg, #eef0ff, #fff);
+}
+
+.collections-page .page-title {
+  margin: 0 0 clamp(1.25rem, 3vw, 2rem);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 300;
+}
+
+.collections-page .page-title::after {
+  content: "";
+  display: block;
+  width: 53px;
+  height: 2px;
+  margin: 0.75rem auto 0;
+  background: #111;
+}
+
+.collections-page .category-grid {
+  --cols: 4;
+  --space: clamp(12px, 2vw, 24px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space);
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.collections-page .category-card {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 calc((100% - (var(--cols) - 1) * var(--space)) / var(--cols));
+  min-width: 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgba(31, 36, 51, 0.08),
+    0 6px 18px rgba(84, 101, 255, 0.08);
+  color: #1f2433;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.collections-page .category-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 20px 36px -8px rgba(84, 101, 255, 0.35);
+}
+
+.collections-page .category-card:focus-visible {
+  outline: 2px solid #5465ff;
+  outline-offset: 3px;
+}
+
+.collections-page .category-card-image {
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  background: #f1f3ff;
+}
+
+.collections-page .category-card-image img {
+  transition: transform 0.6s ease;
+}
+
+.collections-page .category-card:hover img {
+  transform: scale(1.05);
+}
+
+.collections-page .category-card-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: #fff;
+  background: linear-gradient(135deg, #6d7993, #5465ff, #788bff);
+}
+
+.collections-page .category-card-body {
+  flex: 1;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 10px 16px;
+  border-top: 1px solid rgba(109, 121, 147, 0.12);
+}
+
+.collections-page .category-card-name {
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.collections-page .category-card-count {
+  color: #5465ff;
+}
+
+.collections-cards {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  align-items: center;
+  justify-content: space-evenly;
+}
+
+.collections-cards .product-card {
+  min-width: 20%;
+  max-width: 25%;
+  margin: 2% 3%;
+  font-size: clamp(14px, 2.5vw, 26px);
+}
+
+@keyframes collections-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .collections-page .category-grid {
+    --cols: 3;
+  }
+}
+
+@media (max-width: 768px) {
+  .collections-cards {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .collections-cards .product-card {
+    min-width: 20%;
+    max-width: 50%;
+    margin: 10px 0;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .collections-page {
+    padding-top: 62px;
+  }
+}
+
+@media (max-width: 560px) {
+  .collections-page .category-grid {
+    --cols: 2;
+    --space: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collections-page,
+  .collections-page .category-card,
+  .collections-page .category-card img {
+    animation: none;
+    transition: none;
+  }
+}

@@ -1,0 +1,69 @@
+.admin-orders-table td {
+  white-space: nowrap;
+}
+
+.admin-shell .status-badge {
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.order-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: -0.5rem 0 1.25rem;
+}
+
+.order-badges > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.85rem;
+  border: 1px solid #e4e7f1;
+  border-radius: 999px;
+  background: #fff;
+  color: #6f7587;
+  font-size: 0.85rem;
+}
+
+.order-layout td small {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) {
+  .order-side-col {
+    position: sticky;
+    top: 80px;
+  }
+}
+
+@media (max-width: 1199px) {
+  .order-side-col {
+    order: -1;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-orders-table td {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 575px) {
+  .admin-shell .admin-page-actions .btn {
+    width: auto;
+    flex: 1;
+    justify-content: center;
+  }
+}
+
+@media print {
+  .admin-sidebar,
+  .admin-topbar,
+  .admin-page-actions,
+  .order-side-col > :first-child {
+    display: none !important;
+  }
+}

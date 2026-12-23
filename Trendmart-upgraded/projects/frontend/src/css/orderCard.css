@@ -1,0 +1,229 @@
+.order-card {
+  --tm-primary: #5465ff;
+  --tm-slate: #6d7993;
+  --tm-ink: #1d2030;
+  --tm-muted: #6f7587;
+  --tm-border: #e3e6f0;
+  --tm-serif: Elephant, "Noto Serif", Georgia, serif;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas: "thumb main side";
+  align-items: center;
+  gap: 0.75rem clamp(0.875rem, 2.5vw, 1.25rem);
+  margin: 0;
+  padding: clamp(0.75rem, 2vw, 1rem);
+  color: var(--tm-ink);
+  background: #fff;
+  border: 1px solid var(--tm-border);
+  border-radius: 16px;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s,
+    transform 0.2s;
+}
+
+.order-card:hover {
+  border-color: #b9c1ff;
+  box-shadow: 0 14px 28px -16px rgba(84, 101, 255, 0.45);
+  transform: translateY(-2px);
+}
+
+.order-card:has(.order-card-link:focus-visible) {
+  border-color: var(--tm-primary);
+  box-shadow: 0 0 0 4px rgba(84, 101, 255, 0.16);
+}
+
+.order-card-thumb {
+  grid-area: thumb;
+  display: grid;
+  place-items: center;
+  width: clamp(60px, 12vw, 72px);
+  aspect-ratio: 72 / 92;
+  color: var(--tm-slate);
+  background: linear-gradient(135deg, #eef0ff, #f6f7fc);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.order-card-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.order-card-main {
+  grid-area: main;
+  min-width: 0;
+}
+
+.order-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.6rem;
+}
+
+.order-card-title strong {
+  font-family: var(--tm-serif);
+  font-size: clamp(1rem, 2.2vw, 1.1rem);
+}
+
+.order-card-date {
+  font-size: 0.85rem;
+  color: var(--tm-muted);
+}
+
+.order-card-sub {
+  margin: 0.15rem 0 0;
+  font-size: 0.9rem;
+  color: var(--tm-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.order-card-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.order-card-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.order-card-badge-label {
+  color: var(--tm-muted);
+}
+
+.order-card-side {
+  grid-area: side;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.6rem;
+}
+
+.order-card-total {
+  font-size: clamp(1rem, 2.2vw, 1.15rem);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.order-card-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0.4rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--tm-primary);
+  text-decoration: none;
+  background: #fff;
+  border: 1.5px solid var(--tm-primary);
+  border-radius: 10px;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+}
+
+.order-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.order-card:hover .order-card-link {
+  color: #fff;
+  background: linear-gradient(135deg, var(--tm-slate), var(--tm-primary));
+  border-color: transparent;
+}
+
+.order-card-link:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 576px) {
+  .order-card {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "thumb main"
+      "side  side";
+  }
+
+  .order-card-sub {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .order-card-side {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 0.75rem;
+    border-top: 1px dashed var(--tm-border);
+  }
+
+  .order-card-link {
+    min-height: 44px;
+    padding-inline: 1.25rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .order-card-badges {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-card,
+  .order-card-link {
+    transition: none;
+  }
+
+  .order-card:hover {
+    transform: none;
+  }
+}
+
+.order-card {
+  box-shadow: 0 6px 18px rgba(84, 101, 255, 0.08);
+  animation: order-card-in 0.4s ease backwards;
+}
+
+.order-card-thumb img {
+  transition: transform 0.4s ease;
+}
+
+.order-card:hover .order-card-thumb img {
+  transform: scale(1.06);
+}
+
+@keyframes order-card-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-card,
+  .order-card-thumb img {
+    animation: none;
+    transition: none;
+  }
+}

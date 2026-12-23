@@ -1,0 +1,328 @@
+.profile-page {
+  --tm-primary: #5465ff;
+  --tm-slate: #6d7993;
+  --tm-ink: #1d2030;
+  --tm-muted: #6f7587;
+  --tm-border: #e3e6f0;
+  --tm-danger: #d93a3a;
+  --tm-serif: Elephant, "Noto Serif", Georgia, serif;
+
+  width: min(960px, 100% - 2rem);
+  margin: clamp(1rem, 4vw, 2.5rem) auto;
+  color: var(--tm-ink);
+}
+
+/* ---------- Profile card ---------- */
+
+.profile-container {
+  display: block;
+  height: auto;
+}
+
+.profile-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: "avatar info actions";
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: 0;
+  padding: 4.5rem clamp(1.25rem, 4vw, 2rem) 1.5rem;
+  width: auto;
+  background: #fff;
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 24px 50px -24px rgba(84, 101, 255, 0.35);
+  overflow: hidden;
+}
+
+/* Brand gradient banner, same as the login panel */
+.profile-banner {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 76px;
+  background: linear-gradient(135deg, #6d7993 0%, #5465ff 60%, #7482ff 100%);
+}
+
+.profile-banner::after {
+  content: "";
+  position: absolute;
+  top: -70px;
+  right: -40px;
+  width: 190px;
+  height: 190px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 50%;
+}
+
+.profile-avatar-container {
+  grid-area: avatar;
+  position: relative;
+  display: flex;
+  width: auto;
+  margin-top: -2.5rem;
+}
+
+.profile-avatar {
+  width: 6rem;
+  height: 6rem;
+  object-fit: cover;
+  background: #fff;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px var(--tm-slate),
+    0 10px 20px -8px rgba(29, 32, 48, 0.4);
+}
+
+.user-data-container {
+  grid-area: info;
+  min-width: 0;
+  width: auto;
+}
+
+.profile-username {
+  margin: 0;
+  font-family: var(--tm-serif);
+  font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.profile-email {
+  margin: 0.25rem 0 0;
+  font-size: clamp(0.9rem, 2vw, 1.05rem);
+  font-weight: 400;
+  color: var(--tm-muted);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Buttons ---------- */
+
+.profile-buttons-containers {
+  grid-area: actions;
+  display: flex;
+  width: auto;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  gap: 0;
+}
+
+.group-button-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.profile-checkout-button,
+.user-logout-button {
+  min-height: 44px; /* comfortable touch target */
+  margin: 0;
+  padding: 0.6rem 1.5rem;
+  width: auto;
+  font-family: var(--tm-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 10px;
+  cursor: pointer;
+  transition:
+    filter 0.2s,
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.15s;
+}
+
+.profile-checkout-button {
+  color: #fff;
+  background: linear-gradient(135deg, var(--tm-slate), var(--tm-primary));
+  border: none;
+  box-shadow: 0 10px 20px -10px rgba(84, 101, 255, 0.75);
+}
+
+.profile-checkout-button:hover {
+  filter: brightness(1.07);
+  background-color: transparent;
+  color: #fff;
+}
+
+.user-logout-button {
+  color: var(--tm-danger);
+  background: #fff;
+  border: 1.5px solid #f0b9b9;
+  box-shadow: none;
+}
+
+.user-logout-button:hover:not(:disabled) {
+  color: #fff;
+  background: var(--tm-danger);
+  border-color: var(--tm-danger);
+}
+
+.user-logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-checkout-button:active,
+.user-logout-button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.profile-checkout-button:focus-visible,
+.user-logout-button:focus-visible {
+  outline: 3px solid rgba(84, 101, 255, 0.35);
+  outline-offset: 2px;
+}
+
+/* ---------- Orders history ---------- */
+
+.orders-history-section {
+  display: block;
+  margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+}
+
+.orders-history-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.orders-history-title {
+  margin: 0;
+  font-family: var(--tm-serif);
+  font-size: clamp(1.4rem, 3.5vw, 1.9rem);
+  font-weight: 700;
+}
+
+.orders-count {
+  padding: 2px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--tm-primary);
+  background: #eef0ff;
+  border-radius: 999px;
+}
+
+.orders-section {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  padding: clamp(0.75rem, 3vw, 1.25rem);
+  background: #fff;
+  border: none;
+  border-radius: 24px;
+  box-shadow: 0 24px 50px -28px rgba(84, 101, 255, 0.3);
+  box-sizing: border-box;
+}
+
+.empty-orders-section {
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--tm-slate);
+  background: #fff;
+  border: 1.5px dashed #cfd4e6;
+  border-radius: 24px;
+}
+
+.empty-orders-section p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.empty-orders-section .empty-orders-hint {
+  margin-top: 0.35rem;
+  font-size: 0.9rem;
+  color: var(--tm-muted);
+}
+
+.order-skeleton {
+  height: 96px;
+  background: linear-gradient(90deg, #eef0f7 25%, #f7f8fc 50%, #eef0f7 75%);
+  background-size: 200% 100%;
+  border-radius: 16px;
+  animation: tm-shimmer 1.2s linear infinite;
+}
+
+@keyframes tm-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* ---------- Tablet: card stacks, content centers ---------- */
+
+@media (max-width: 800px) {
+  .profile-card {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "avatar"
+      "info"
+      "actions";
+    justify-items: center;
+    text-align: center;
+    padding-top: 3.5rem;
+  }
+
+  .profile-avatar-container {
+    margin-top: -3.25rem;
+  }
+
+  .profile-username,
+  .profile-email {
+    text-align: center;
+  }
+
+  .profile-buttons-containers {
+    width: min(420px, 100%);
+  }
+}
+
+/* ---------- Phone ---------- */
+
+@media (max-width: 480px) {
+  .profile-page {
+    width: calc(100% - 1.25rem);
+  }
+
+  .profile-avatar {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .profile-card {
+    border-radius: 20px;
+  }
+
+  .group-button-container {
+    flex-direction: column;
+  }
+
+  .profile-checkout-button,
+  .user-logout-button {
+    width: 100%;
+  }
+
+  .orders-section,
+  .empty-orders-section {
+    border-radius: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .order-skeleton {
+    animation: none;
+  }
+
+  .profile-checkout-button,
+  .user-logout-button {
+    transition: none;
+  }
+}

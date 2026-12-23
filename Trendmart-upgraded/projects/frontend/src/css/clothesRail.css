@@ -1,0 +1,124 @@
+.home {
+  --rail-width: 52px;
+  --rail-edge: 8px;
+  --rail-space: 10px; /* room for the swing */
+}
+
+/* Keep page content clear of the rail */
+.home:has(.clothes-rail) {
+  box-sizing: border-box;
+  padding-left: calc(
+    var(--rail-width) + var(--rail-space) * 2 + var(--rail-edge)
+  );
+}
+
+.clothes-rail {
+  position: fixed;
+  top: 90px;
+  bottom: 16px;
+  left: var(--rail-edge);
+  width: calc(var(--rail-width) + var(--rail-space) * 2);
+  z-index: 20;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    transparent,
+    #000 6%,
+    #000 94%,
+    transparent
+  );
+  mask-image: linear-gradient(transparent, #000 6%, #000 94%, transparent);
+}
+
+/* duration is set in the JSX; 42s is the fallback */
+.clothes-rail-track {
+  animation: clothes-down 42s linear infinite;
+}
+
+.clothes-rail ul {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* padding, not gap, so the loop has no jump */
+.clothes-rail li {
+  position: relative;
+  padding: 16px var(--rail-space) 8px;
+  transform-origin: 50% 2px;
+  animation: clothes-swing 3s ease-in-out infinite alternate;
+}
+
+/* hanger */
+.clothes-rail li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: var(--rail-space);
+  width: var(--rail-width);
+  height: 17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 17' fill='none' stroke='%238a6a4a' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M26 8C26 5 31 6 30 3C28 0 23 1 23 4M26 8L7 16H45Z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+.clothes-rail img {
+  display: block;
+  width: var(--rail-width);
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: 4px 4px 10px 10px;
+  box-shadow: 0 5px 8px rgba(31, 36, 51, 0.2);
+  transition: transform 0.25s ease;
+}
+
+.clothes-rail a:hover img,
+.clothes-rail a:focus-visible img {
+  transform: scale(1.12);
+}
+
+.clothes-rail:hover .clothes-rail-track,
+.clothes-rail:focus-within .clothes-rail-track,
+.clothes-rail li:hover {
+  animation-play-state: paused;
+}
+
+@keyframes clothes-down {
+  from {
+    transform: translateY(-50%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes clothes-swing {
+  from {
+    transform: rotate(-7deg);
+  }
+  to {
+    transform: rotate(7deg);
+  }
+}
+
+@media (max-width: 560px) {
+  .home {
+    --rail-width: 34px;
+    --rail-edge: 2px;
+    --rail-space: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .clothes-rail {
+    overflow-y: auto;
+  }
+  .clothes-rail-track,
+  .clothes-rail li {
+    animation: none;
+  }
+  .clothes-rail ul[aria-hidden="true"],
+  .clothes-rail .is-repeat {
+    display: none;
+  }
+}

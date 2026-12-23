@@ -1,0 +1,91 @@
+### Trendmart API - quick requests (VS Code "REST Client" extension)
+@host = http://localhost:3000
+
+### ---- Public ----
+GET {{host}}/categories
+
+###
+GET {{host}}/products?gender=women&subcategory=dresses&sort=price_asc
+
+###
+GET {{host}}/products?search=hoodie
+
+###
+GET {{host}}/products/1
+
+###
+GET {{host}}/payments/methods
+
+### ---- Customer ----
+# @name register
+POST {{host}}/users/register
+Content-Type: application/json
+
+{ "username": "sita_01", "email": "sita@example.com", "password": "Password1" }
+
+###
+# @name login
+POST {{host}}/users/login
+Content-Type: application/json
+
+{ "credential": "sita_01", "password": "Password1" }
+
+###
+@token = {{login.response.body.token}}
+
+GET {{host}}/carts
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/carts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "productId": "1", "size": "M", "color": "black", "quantity": 1 }
+
+###
+POST {{host}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "shipping": {
+    "fullName": "Sita Sharma", "phone": "9812345678", "email": "sita@example.com",
+    "address": "Baneshwor, House 12", "city": "Kathmandu", "province": "Bagmati", "postalCode": "44600"
+  }
+}
+
+###
+GET {{host}}/orders
+Authorization: Bearer {{token}}
+
+###
+POST {{host}}/payments/initiate
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "orderId": 1, "method": "esewa" }
+
+### ---- Admin (default credentials: admin / admin123) ----
+# @name adminLogin
+POST {{host}}/admin/auth/login
+Content-Type: application/json
+
+{ "username": "admin", "password": "admin123" }
+
+###
+@adminToken = {{adminLogin.response.body.token}}
+
+GET {{host}}/admin/dashboard
+Authorization: Bearer {{adminToken}}
+
+###
+GET {{host}}/admin/orders?status=pending
+Authorization: Bearer {{adminToken}}
+
+###
+PATCH {{host}}/admin/orders/1/status
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "status": "processing", "note": "Packing" }

@@ -1,0 +1,59 @@
+.admin-shell .admin-products-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.admin-shell .admin-products-table tbody tr:hover {
+  background: #f8f9ff;
+}
+
+.admin-products-table .admin-thumb {
+  width: 48px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.admin-stock summary {
+  width: fit-content;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: #eef0ff;
+  color: #3f51f0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-stock summary.low {
+  background: #fff4e0;
+  color: #b45309;
+}
+
+.admin-stock summary.zero {
+  background: #fdecec;
+  color: #c62828;
+}
+
+.admin-stock[open] summary {
+  margin-bottom: 0.6rem;
+}
+
+.admin-shell .admin-tab.active {
+  background: #5465ff;
+}
+
+.admin-shell .admin-savebar-end {
+  justify-content: flex-end;
+}
+
+@media (max-width: 576px) {
+  .admin-shell .admin-filters.two {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-shell .admin-products-table tbody tr {
+    transition: none;
+  }
+}

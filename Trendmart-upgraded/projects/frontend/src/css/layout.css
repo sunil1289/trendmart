@@ -1,0 +1,47 @@
+.layout-container {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  grid-template-areas:
+    "header   header  header"
+    "main     main    main"
+    "footer   footer  footer";
+}
+
+.main-content {
+  margin-top: 70px;
+}
+
+.layout-container header {
+  grid-area: header;
+}
+
+.layout-container {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+
+.layout-container main {
+  grid-area: main;
+  width: 100%;
+  min-width: 0;
+}
+
+.layout-container footer {
+  grid-area: footer;
+}
+
+body {
+  margin: 0;
+}
+
+nav {
+  display: flex;
+  gap: 1em;
+}
+
+@media (max-width: 768px) {
+  .main-content {
+    margin-top: 0px;
+  }
+}

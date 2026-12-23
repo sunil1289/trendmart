@@ -1,0 +1,263 @@
+
+
+
+.fs-section {
+  padding: 18px 0;
+  border-bottom: 1px solid #e8ebf4;
+}
+
+.fs-section:last-child {
+  border-bottom: none;
+}
+
+.fs-section h3 {
+  margin: 0 0 12px;
+  color: #1f2433;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.fs-price {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.fs-price input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #dfe3f0;
+  border-radius: 10px;
+  color: #1f2433;
+  font-size: 16px;
+}
+
+.fs-apply {
+  width: 100%;
+  height: 38px;
+  margin-top: 10px;
+  padding: 0;
+  border: 1px solid #dfe3f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2433;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.fs-apply:hover {
+  border-color: #5465ff;
+  background: #fff;
+  color: #5465ff;
+}
+
+.fs-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fs-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid #dfe3f0;
+  border-radius: 10px;
+  background: #fff;
+  color: #1f2433;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.fs-chip:hover {
+  border-color: #5465ff;
+  background: #fff;
+}
+
+.fs-chip.is-on {
+  border-color: #5465ff;
+  background: #eef0ff;
+  color: #3f51f0;
+  font-weight: 600;
+}
+
+.fs-chip.is-capitalized {
+  text-transform: capitalize;
+}
+
+.fs-dot {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border: 1px solid rgba(31, 36, 51, 0.25);
+  border-radius: 50%;
+}
+
+.fs-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  color: #1f2433;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.fs-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #5465ff;
+}
+
+.fd-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  color: #1f2433;
+}
+
+.fd-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 36, 51, 0.45);
+  animation: fd-fade 0.2s ease both;
+}
+
+.fd-panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(400px, 100%);
+  background: #fff;
+  box-shadow: -20px 0 40px -24px rgba(31, 36, 51, 0.4);
+  animation: fd-slide 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.fd-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  border-bottom: 1px solid #e4e7ef;
+}
+
+.fd-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.fd-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 99px;
+  background: #5465ff;
+  color: #fff;
+  font-size: 0.75rem;
+}
+
+.fd-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #1f2433;
+}
+
+.fd-close:hover {
+  background: #f5f6fa;
+}
+
+.fd-body {
+  flex: 1;
+  min-height: 0;
+  padding: 0 20px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.fd-foot {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 10px;
+  padding: 14px 20px;
+  padding-bottom: calc(14px + env(safe-area-inset-bottom));
+  border-top: 1px solid #e4e7ef;
+}
+
+.fd-btn {
+  height: 48px;
+  padding: 0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.fd-btn-ghost {
+  border: 1px solid #dfe3f0;
+  background: #fff;
+  color: #1f2433;
+}
+
+.fd-btn-ghost:hover {
+  border-color: #5465ff;
+  background: #fff;
+}
+
+.fd-btn-ghost:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.fd-btn-primary {
+  border: none;
+  background: #5465ff;
+  color: #fff;
+}
+
+.fd-btn-primary:hover {
+  background: #4353e6;
+}
+
+:is(.fd-root, .fs-sidebar) :is(button, input):focus-visible {
+  outline: 2px solid #5465ff;
+  outline-offset: 2px;
+}
+
+@keyframes fd-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fd-slide {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fd-backdrop,
+  .fd-panel {
+    animation: none;
+  }
+}

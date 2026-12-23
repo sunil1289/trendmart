@@ -1,0 +1,75 @@
+.order-btn {
+  position: relative;
+  flex: none;
+  margin-bottom: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 50%;
+  background: rgba(31, 36, 51, 0.35);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #fff;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.order-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.order-btn:hover,
+.order-btn:focus-visible {
+  color: #fff;
+  background: #5465ff;
+  border-color: #5465ff;
+}
+
+.order-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Tooltip opens to the right of the icon */
+.order-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  transform: translateY(-50%);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #1f2433;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+}
+
+.order-btn:focus-visible::after {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .order-btn:hover::after {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .order-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .order-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+}
