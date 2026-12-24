@@ -1,144 +1,209 @@
-import { useParams, useNavigate, useLocation, Link } from 'react-router-dom'
-import { Container, Row, Col, Button } from 'react-bootstrap'
-import { useState, useEffect, useMemo } from 'react'
-import { createPortal } from 'react-dom'
-import { FacebookIcon, PinterestIcon } from '../assets/Icons'
-import { capitalize, formatNPR, imageUrl } from '../utils/utils'
-import { useProduct, useProductStock } from '../hooks/useProducts'
-import { useAuth } from '../hooks/useAuth'
-import { Loading } from '../components/Loading'
-import useCartStore from '../stores/cartStore'
-import { useFeedback } from '../hooks/useFeedback'
+import { useParams, useNavigate, useLocation, Link } from "react-router-dom";
+import { Container, Row, Col, Button } from "react-bootstrap";
+import { useState, useEffect, useMemo } from "react";
+import { createPortal } from "react-dom";
+import { FacebookIcon, PinterestIcon } from "../assets/Icons";
+import { capitalize, formatNPR, imageUrl } from "../utils/utils";
+import { useProduct, useProducts, useProductStock } from "../hooks/useProducts";
+import { useAuth } from "../hooks/useAuth";
+import { Loading } from "../components/Loading";
+import useCartStore from "../stores/cartStore";
+import { useFeedback } from "../hooks/useFeedback";
 
-import NoProductsFound from '../components/NoProductFound'
-import 'bootstrap/dist/css/bootstrap.min.css'
-import '../css/productDetailsPage.css'
-import '../css/storefront.css'
+import NoProductsFound from "../components/NoProductFound";
+import ProductsGrid from "../components/ProductsGrid";
+import "bootstrap/dist/css/bootstrap.min.css";
+import "../css/productDetailsPage.css";
+import "../css/storefront.css";
+import "../css/productExtras.css";
 
-const LOW_STOCK_THRESHOLD = 3
+const LOW_STOCK_THRESHOLD = 3;
+const RECOMMENDED_COUNT = 4;
+
+function BackButton({ fallback }) {
+  const navigate = useNavigate();
+
+  const goBack = () => {
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(fallback);
+  };
+
+  return (
+    <button
+      type="button"
+      className="pd-back"
+      onClick={goBack}
+      aria-label="Go back"
+    >
+      <svg
+        width="20"
+        height="20"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+      </svg>
+      <span className="pd-back-label">Back</span>
+    </button>
+  );
+}
+
+function RecommendedProducts({ product }) {
+  const { gender, subcategorySlug, subcategory } = product;
+  const similar = useProducts({
+    gender,
+    subcategory: subcategorySlug,
+    limit: 12,
+  });
+  const related = useProducts({ gender, limit: 24 });
+  const latest = useProducts({ limit: 24 });
+
+  const items = [similar, related, latest]
+    .flatMap((query) => query.data || [])
+    .filter(
+      (item, index, all) =>
+        String(item.id) !== String(product.id) &&
+        all.findIndex((other) => other.id === item.id) === index,
+    )
+    .slice(0, RECOMMENDED_COUNT);
+
+  const loading = similar.isLoading || related.isLoading || latest.isLoading;
+
+  if (loading || items.length === 0) return null;
+
+  return (
+    <section className="pd-recommended" aria-labelledby="pd-recommended-title">
+      <div className="pd-recommended-head">
+        <h2 id="pd-recommended-title">You may also like</h2>
+        <Link to={`/${gender}/${subcategorySlug}`}>View all {subcategory}</Link>
+      </div>
+      <ProductsGrid key={product.id} products={items} />
+    </section>
+  );
+}
 
 export default function ProductDetailsPage() {
-  const { gender, productId } = useParams()
-  const navigate = useNavigate()
-  const location = useLocation()
-  const { isAuthenticated } = useAuth()
+  const { gender, productId } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated } = useAuth();
   const {
     data: product,
     isError: isProductError,
     isLoading: isProductLoading,
-  } = useProduct(productId)
-  const { data: productStock } = useProductStock(productId)
+  } = useProduct(productId);
+  const { data: productStock } = useProductStock(productId);
 
-  const [quantity, setQuantity] = useState(1)
-  const [selectedImageIndex, setSelectedImageIndex] = useState(0)
-  const [selectedColor, setSelectedColor] = useState('')
-  const [selectedSize, setSelectedSize] = useState('')
-  const [adding, setAdding] = useState(false)
-  const [cartMessage, setCartMessage] = useState(null) // { type: 'success' | 'error', text }
+  const [quantity, setQuantity] = useState(1);
+  const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
+  const [adding, setAdding] = useState(false);
+  const [cartMessage, setCartMessage] = useState(null);
 
-  const addToCart = useCartStore((state) => state.addToCart)
-  const { showError, showSuccess } = useFeedback()
+  const addToCart = useCartStore((state) => state.addToCart);
+  const { showError, showSuccess } = useFeedback();
 
   const inventory = useMemo(
     () => productStock?.inventory || [],
     [productStock],
-  )
+  );
   const sizesForColor = useMemo(
     () => inventory.filter((item) => item.color === selectedColor),
     [inventory, selectedColor],
-  )
+  );
 
   const selectedVariant = sizesForColor.find(
     (item) => item.size === selectedSize,
-  )
-  const availableStock = selectedVariant?.stock ?? 0
+  );
+  const availableStock = selectedVariant?.stock ?? 0;
 
-  // Live pricing: a variant can carry its own price, otherwise use the product price
-  const unitPrice = Number(selectedVariant?.price ?? product?.price ?? 0)
-  const totalPrice = unitPrice * quantity
+  const unitPrice = Number(selectedVariant?.price ?? product?.price ?? 0);
+  const totalPrice = unitPrice * quantity;
 
-  // Reset view state when navigating to a different product
   useEffect(() => {
-    setSelectedImageIndex(0)
-    setQuantity(1)
-  }, [productId])
+    setSelectedImageIndex(0);
+    setQuantity(1);
+    setCartMessage(null);
+  }, [productId]);
 
-  // Pick the first colour, and re-pick if the current one doesn't belong to this product
   useEffect(() => {
-    const colors = product?.colors || []
+    const colors = product?.colors || [];
     if (colors.length > 0 && !colors.includes(selectedColor)) {
-      setSelectedColor(colors[0])
+      setSelectedColor(colors[0]);
     }
-  }, [product, selectedColor])
+  }, [product, selectedColor]);
 
-  // Pick the first size that is in stock for the selected colour
   useEffect(() => {
     const stillValid = sizesForColor.some(
       (item) => item.size === selectedSize && item.stock > 0,
-    )
+    );
     if (!stillValid) {
-      setSelectedSize(sizesForColor.find((item) => item.stock > 0)?.size || '')
+      setSelectedSize(sizesForColor.find((item) => item.stock > 0)?.size || "");
     }
-  }, [sizesForColor, selectedSize])
+  }, [sizesForColor, selectedSize]);
 
-  // Keep quantity within the stock of the selected size
   useEffect(() => {
     if (availableStock > 0 && quantity > availableStock)
-      setQuantity(availableStock)
-  }, [availableStock, quantity])
+      setQuantity(availableStock);
+  }, [availableStock, quantity]);
 
-  // Hide the add-to-basket message after a few seconds
   useEffect(() => {
-    if (!cartMessage) return
-    const timer = setTimeout(() => setCartMessage(null), 4000)
-    return () => clearTimeout(timer)
-  }, [cartMessage])
+    if (!cartMessage) return;
+    const timer = setTimeout(() => setCartMessage(null), 4000);
+    return () => clearTimeout(timer);
+  }, [cartMessage]);
 
   const handleAddToCart = async () => {
     if (!isAuthenticated) {
-      navigate('/login', { state: { from: location } })
+      navigate("/login", { state: { from: location } });
       return;
     }
-    setAdding(true)
-    setCartMessage(null)
+    setAdding(true);
+    setCartMessage(null);
     try {
       await addToCart({
         productId,
         size: selectedSize,
         color: selectedColor,
         quantity,
-      })
+      });
       setCartMessage({
-        type: 'success',
+        type: "success",
         text: `Added ${quantity} × ${product.title} (${capitalize(selectedColor)}, ${selectedSize}) to your basket`,
-      })
+      });
     } catch (error) {
       setCartMessage({
-        type: 'error',
-        text: error?.message || 'Could not add this item. Please try again.',
-      })
+        type: "error",
+        text: error?.message || "Could not add this item. Please try again.",
+      });
     } finally {
-      setAdding(false)
+      setAdding(false);
     }
-  }
+  };
 
   const handleCopyLink = async () => {
-    const url = window.location.href
+    const url = window.location.href;
     try {
       if (navigator.share) {
-        await navigator.share({ title: product.title, url })
+        await navigator.share({ title: product.title, url });
       } else {
-        await navigator.clipboard.writeText(url)
-        showSuccess('Link copied')
+        await navigator.clipboard.writeText(url);
+        showSuccess("Link copied");
       }
     } catch (error) {
-      if (error?.name !== 'AbortError')
-        showError('Could not share this product')
+      if (error?.name !== "AbortError")
+        showError("Could not share this product");
     }
-  }
+  };
 
-  if (isProductLoading) return <Loading />
-  if (isProductError || !product) return <NoProductsFound />
+  if (isProductLoading) return <Loading />;
+  if (isProductError || !product) return <NoProductsFound />;
 
   const {
     title,
@@ -149,85 +214,86 @@ export default function ProductDetailsPage() {
     brand,
     subcategory,
     subcategorySlug,
-  } = product
+  } = product;
 
-  const noneInStock = !sizesForColor.some((item) => item.stock > 0)
+  const noneInStock = !sizesForColor.some((item) => item.stock > 0);
   const stockState = noneInStock
-    ? 'out'
+    ? "out"
     : availableStock <= LOW_STOCK_THRESHOLD
-      ? 'low'
-      : 'ok'
+      ? "low"
+      : "ok";
   const stockMessage = {
-    out: 'Out of stock',
+    out: "Out of stock",
     low: `Only ${availableStock} left in this size`,
     ok: `In stock (${availableStock} available)`,
-  }[stockState]
+  }[stockState];
 
-  const pageUrl = encodeURIComponent(window.location.href)
+  const pageUrl = encodeURIComponent(window.location.href);
   const shareLinks = [
     {
-      label: 'Pinterest',
+      label: "Pinterest",
       Icon: PinterestIcon,
       href: `https://pinterest.com/pin/create/button/?url=${pageUrl}&media=${encodeURIComponent(
-        images[0] ? imageUrl(images[0]) : '',
+        images[0] ? imageUrl(images[0]) : "",
       )}&description=${encodeURIComponent(title)}`,
     },
     {
-      label: 'Facebook',
+      label: "Facebook",
       Icon: FacebookIcon,
       href: `https://www.facebook.com/sharer/sharer.php?u=${pageUrl}`,
     },
-  ]
+  ];
 
   const addButtonLabel = noneInStock
-    ? 'SOLD OUT'
+    ? "SOLD OUT"
     : adding
-      ? 'ADDING...'
-      : 'ADD TO BASKET'
+      ? "ADDING..."
+      : "ADD TO BASKET";
 
   return (
     <Container fluid className="product-details-container">
       <Row className="product-details-row g-4 g-lg-5">
-        {/* ---------- Images ---------- */}
         <Col xs={12} md={7} lg={6} className="product-images-column">
-          <div className="product-images-wrapper">
-            <div className="product-main-image">
-              {images.length > 0 ? (
-                <img
-                  src={imageUrl(images[selectedImageIndex] ?? images[0])}
-                  alt={title}
-                />
-              ) : (
-                <div className="img-placeholder">{title}</div>
+          <div className="pd-stage">
+            <BackButton fallback={`/${gender}/${subcategorySlug}`} />
+            <div className="product-images-wrapper">
+              <div className="product-main-image">
+                {images.length > 0 ? (
+                  <img
+                    src={imageUrl(images[selectedImageIndex] ?? images[0])}
+                    alt={title}
+                  />
+                ) : (
+                  <div className="img-placeholder">{title}</div>
+                )}
+              </div>
+
+              {images.length > 1 && (
+                <div className="product-thumbnails" role="list">
+                  {images.map((image, index) => (
+                    <button
+                      type="button"
+                      key={image}
+                      role="listitem"
+                      className={`thumbnail-button ${index === selectedImageIndex ? "selected" : ""}`}
+                      onClick={() => setSelectedImageIndex(index)}
+                      aria-label={`Show image ${index + 1} of ${images.length}`}
+                      aria-current={index === selectedImageIndex}
+                    >
+                      <img
+                        className="thumbnail-image"
+                        src={imageUrl(image)}
+                        alt=""
+                        loading="lazy"
+                      />
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
-
-            {images.length > 1 && (
-              <div className="product-thumbnails" role="list">
-                {images.map((image, index) => (
-                  <button
-                    type="button"
-                    key={image}
-                    role="listitem"
-                    className={`thumbnail-button ${index === selectedImageIndex ? 'selected' : ''}`}
-                    onClick={() => setSelectedImageIndex(index)}
-                    aria-label={`Show image ${index + 1} of ${images.length}`}
-                    aria-current={index === selectedImageIndex}
-                  >
-                    <img
-                      className="thumbnail-image"
-                      src={imageUrl(image)}
-                      alt=""
-                      loading="lazy"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </Col>
 
-        {/* ---------- Details ---------- */}
         <Col xs={12} md={5} lg={4} className="product-details-column">
           <nav className="gender-and-product-type" aria-label="Breadcrumb">
             <Link to={`/${gender}`}>{capitalize(gender)}</Link>
@@ -240,7 +306,7 @@ export default function ProductDetailsPage() {
 
           {(brand || material) && (
             <p className="product-meta">
-              {[brand, material].filter(Boolean).join(' · ')}
+              {[brand, material].filter(Boolean).join(" · ")}
             </p>
           )}
           {description && <p className="product-description">{description}</p>}
@@ -262,7 +328,7 @@ export default function ProductDetailsPage() {
                   aria-checked={color === selectedColor}
                   aria-label={capitalize(color)}
                   title={capitalize(color)}
-                  className={`color-circle ${color === selectedColor ? 'selected' : ''}`}
+                  className={`color-circle ${color === selectedColor ? "selected" : ""}`}
                   style={{ backgroundColor: color }}
                   onClick={() => setSelectedColor(color)}
                 />
@@ -287,7 +353,7 @@ export default function ProductDetailsPage() {
                   role="radio"
                   aria-checked={item.size === selectedSize}
                   disabled={item.stock === 0}
-                  className={`size-option ${item.size === selectedSize ? 'selected' : ''}`}
+                  className={`size-option ${item.size === selectedSize ? "selected" : ""}`}
                   onClick={() => setSelectedSize(item.size)}
                 >
                   {item.size}
@@ -335,7 +401,6 @@ export default function ProductDetailsPage() {
             </div>
           </div>
 
-          {/* Sticky on mobile so the total and button stay in reach */}
           <div className="buy-bar">
             <div className="buy-bar-total" aria-live="polite">
               <span className="buy-bar-total-label">
@@ -385,13 +450,14 @@ export default function ProductDetailsPage() {
         </Col>
       </Row>
 
-      {/* Pop-up toast, rendered on <body> so nothing on the page can clip or cover it */}
+      <RecommendedProducts product={product} />
+
       {createPortal(
         <div className="cart-toast-region" role="status" aria-live="polite">
           {cartMessage && (
             <div className={`cart-toast cart-toast-${cartMessage.type}`}>
               <span className="cart-toast-icon" aria-hidden="true">
-                {cartMessage.type === 'success' ? '✓' : '!'}
+                {cartMessage.type === "success" ? "✓" : "!"}
               </span>
               <p className="cart-toast-text">{cartMessage.text}</p>
               <button
@@ -408,5 +474,5 @@ export default function ProductDetailsPage() {
         document.body,
       )}
     </Container>
-  )
+  );
 }

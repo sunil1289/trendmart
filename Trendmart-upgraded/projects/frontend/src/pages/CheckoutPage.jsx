@@ -1,4 +1,3 @@
-
 import "../css/checkout.css";
 import "../css/storefront.css";
 import useCartStore from "../stores/cartStore";
@@ -7,6 +6,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useFeedback } from "../hooks/useFeedback";
 import { useAuth } from "../hooks/useAuth";
+import BackButton from "../components/BackButton";
 import {
   ContactForm,
   DeliveryForm,
@@ -113,7 +113,7 @@ export default function CheckoutPage() {
         return;
       }
 
-      // 3) Online methods: ask the server to start the payment and send the browser to the gateway
+      // 3) Online methods: start the payment and send the browser to the gateway
       const payment = await paymentService.initiate({ orderId, method });
       paymentService.redirectToGateway(payment);
     } catch (error) {
@@ -121,7 +121,7 @@ export default function CheckoutPage() {
       if (details?.length) setProblems(details);
       showError(apiErrorMessage(error, "Could not complete checkout"));
       if (orderId) {
-        // The order exists but the payment could not be started: let the customer retry from the order page
+        // The order exists but payment could not start: retry from the order page
         navigate(`/orders/${orderId}?payment=failed`, { replace: true });
         return;
       }
@@ -131,44 +131,48 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="checkout-container">
-      <form
-        className="checkout-form needs-validation"
-        noValidate
-        onSubmit={handleSubmit}
-      >
-        <div className="checkout-section">
-          <ContactForm values={values} onChange={handleChange} />
-          <DeliveryForm values={values} onChange={handleChange} />
-          <PaymentMethodForm
-            methods={methods}
-            value={method}
-            onChange={chooseMethod}
-          />
-          {problems.length > 0 && (
-            <div className="alert alert-warning">
-              <strong>Some items are no longer available:</strong>
-              <ul className="mb-0">
-                {problems.map((p) => (
-                  <li key={p}>{p}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-          <button
-            type="submit"
-            className="checkout-button"
-            disabled={submitting || items.length === 0 || !method}
-          >
-            {submitting
-              ? "Please wait..."
-              : method === "cod"
-                ? `Place order · ${formatNPR(summary.total)}`
-                : `Pay ${formatNPR(summary.total)}`}
-          </button>
-        </div>
-      </form>
-      <OrderSummary items={items} summary={summary} />
-    </div>
+    <>
+      <BackButton className="back-row-checkout" />
+
+      <div className="checkout-container">
+        <form
+          className="checkout-form needs-validation"
+          noValidate
+          onSubmit={handleSubmit}
+        >
+          <div className="checkout-section">
+            <ContactForm values={values} onChange={handleChange} />
+            <DeliveryForm values={values} onChange={handleChange} />
+            <PaymentMethodForm
+              methods={methods}
+              value={method}
+              onChange={chooseMethod}
+            />
+            {problems.length > 0 && (
+              <div className="alert alert-warning">
+                <strong>Some items are no longer available:</strong>
+                <ul className="mb-0">
+                  {problems.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <button
+              type="submit"
+              className="checkout-button"
+              disabled={submitting || items.length === 0 || !method}
+            >
+              {submitting
+                ? "Please wait..."
+                : method === "cod"
+                  ? `Place order · ${formatNPR(summary.total)}`
+                  : `Pay ${formatNPR(summary.total)}`}
+            </button>
+          </div>
+        </form>
+        <OrderSummary items={items} summary={summary} />
+      </div>
+    </>
   );
 }

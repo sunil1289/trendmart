@@ -1,5 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import NoFoundPage from "./NoFoundPage";
+import BackButton from "../components/BackButton";
 import ProductListing from "../components/ProductListing";
 import { Loading } from "../components/Loading";
 import { SECTIONS, VALID_GENDERS } from "../config";
@@ -78,6 +79,7 @@ export default function ProductsPage() {
   if (isError)
     return (
       <div className="products-container">
+        <BackButton />
         <div className="products-error" role="alert">
           Categories could not be loaded. Please refresh the page.
         </div>
@@ -100,6 +102,8 @@ export default function ProductsPage() {
 
   return (
     <div className="products-container">
+      <BackButton fallback={page.current ? page.allPath : "/"} />
+
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         {crumbs.map((crumb, index) =>
           index < crumbs.length - 1 ? (

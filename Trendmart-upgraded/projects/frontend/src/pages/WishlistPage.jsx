@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useQueries } from "@tanstack/react-query";
+import BackButton from "../components/BackButton";
 import ProductsGrid from "../components/ProductsGrid";
 import { Loading } from "../components/Loading";
 import { productService } from "../services/productService";
@@ -26,6 +27,8 @@ export default function WishlistPage() {
 
   return (
     <div className="products-container">
+      <BackButton />
+
       <header className="products-header">
         <h1>Your wishlist</h1>
         {products.length > 0 && (
@@ -51,9 +54,8 @@ export default function WishlistPage() {
       {!loading && products.length === 0 && (
         <div className="listing-empty">
           <h2>Nothing saved yet</h2>
-         
           <div className="wishlist-links">
-            <Link to="/">Shop </Link>
+            <Link to="/">Shop</Link>
           </div>
         </div>
       )}

@@ -1,22 +1,49 @@
-
-
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useFeedback } from "../hooks/useFeedback";
 import { useOrders } from "../hooks/useOrders";
+import useWishlistStore from "../stores/wishlistStore";
+import BackButton from "../components/BackButton";
 import OrderCard from "../components/OrderCard";
 import profileIcon from "../assets/icons/profile.svg";
-
 import "../css/profilePage.css";
+
+const PAGE_SIZE = 5;
+
+const toText = (value) =>
+  value && typeof value === "object"
+    ? Object.values(value).map(toText).join(" ")
+    : String(value ?? "");
+
+const searchOrders = (orders, query) => {
+  const words = query
+    .toLowerCase()
+    .replace(/#/g, "")
+    .split(/\s+/)
+    .filter(Boolean);
+
+  return orders.filter((order) => {
+    const text = toText(order).toLowerCase();
+    return words.every((word) => text.includes(word));
+  });
+};
 
 export default function ProfilePage() {
   const { user, logout } = useAuth();
   const { showError, showSuccess } = useFeedback();
-  const navigate = useNavigate();
-  const { data, isLoading } = useOrders(user.userId);
+  const { data, isLoading, isError, refetch } = useOrders(user.userId);
+  const savedCount = useWishlistStore((state) => state.ids.length);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [query, setQuery] = useState("");
+  const [visible, setVisible] = useState(PAGE_SIZE);
   const orders = data?.orders || [];
+  const results = searchOrders(orders, query);
+
+  const updateQuery = (value) => {
+    setQuery(value);
+    setVisible(PAGE_SIZE);
+  };
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -30,92 +57,137 @@ export default function ProfilePage() {
     }
   };
 
-  const handleCheckout = () => {
-    navigate("/checkout");
+  const renderOrders = () => {
+    if (isLoading) {
+      return (
+        <div className="orders-list" aria-busy="true">
+          <div className="order-skeleton" />
+          <div className="order-skeleton" />
+          <div className="order-skeleton" />
+        </div>
+      );
+    }
+
+    if (isError) {
+      return (
+        <div className="orders-message" role="alert">
+          <p>Your orders could not be loaded</p>
+          <button
+            type="button"
+            className="profile-cta"
+            onClick={() => refetch()}
+          >
+            Try again
+          </button>
+        </div>
+      );
+    }
+
+    if (orders.length === 0) {
+      return (
+        <div className="orders-message">
+          <p>No orders yet</p>
+          <Link to="/" className="profile-cta">
+            Start shopping
+          </Link>
+        </div>
+      );
+    }
+
+    if (results.length === 0) {
+      return (
+        <div className="orders-message">
+          <p>No orders match your search</p>
+          <button
+            type="button"
+            className="profile-cta"
+            onClick={() => updateQuery("")}
+          >
+            Clear search
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <>
+        <div className="orders-list">
+          {results.slice(0, visible).map((order) => (
+            <OrderCard key={order.orderId} order={order} />
+          ))}
+        </div>
+        {visible < results.length && (
+          <button
+            type="button"
+            className="orders-more"
+            onClick={() => setVisible((count) => count + PAGE_SIZE)}
+          >
+            Show more
+          </button>
+        )}
+      </>
+    );
   };
 
   return (
-    <main className="profile-page">
-      <section className="profile-container" aria-label="Your profile">
-        <div className="profile-card">
-          <div className="profile-banner" aria-hidden="true" />
+    <div className="profile-page">
+      <BackButton />
 
-          <div className="profile-avatar-container">
-            <img
-              src={user.avatarUrl || profileIcon}
-              alt={`${user.username}'s avatar`}
-              className="profile-avatar"
-              width={96}
-              height={96}
-              onError={(e) => {
-                e.currentTarget.onerror = null;
-                e.currentTarget.src = profileIcon;
-              }}
-            />
-          </div>
-
-          <div className="user-data-container">
-            <h1 className="profile-username">{user.username}</h1>
-            <p className="profile-email">{user.email || "No email found"}</p>
-          </div>
-
-          <div className="profile-buttons-containers">
-            <div className="group-button-container">
-              <button
-                type="button"
-                onClick={handleCheckout}
-                className="profile-checkout-button"
-              >
-                Checkout
-              </button>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="user-logout-button"
-                disabled={loggingOut}
-              >
-                {loggingOut ? "Logging out…" : "Logout"}
-              </button>
-            </div>
-          </div>
+      <header className="profile-header">
+        <img
+          src={user.avatarUrl || profileIcon}
+          alt=""
+          className="profile-avatar"
+          width={56}
+          height={56}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = profileIcon;
+          }}
+        />
+        <div className="profile-identity">
+          <h1>{user.username}</h1>
+          <p>{user.email || "No email found"}</p>
         </div>
-      </section>
+        <button
+          type="button"
+          className="profile-logout"
+          onClick={handleLogout}
+          disabled={loggingOut}
+        >
+          {loggingOut ? "Logging out…" : "Log out"}
+        </button>
+      </header>
 
-      <section
-        className="orders-history-section"
-        aria-labelledby="orders-title"
-      >
-        <div className="orders-history-header">
-          <h2 id="orders-title" className="orders-history-title">
-            Orders history
-          </h2>
+      <nav className="profile-links" aria-label="Account shortcuts">
+        <Link to="/checkout">Checkout</Link>
+        <Link to="/wishlist">
+          Wishlist{savedCount > 0 && ` (${savedCount})`}
+        </Link>
+        <Link to="/">Continue shopping</Link>
+      </nav>
+
+      <section aria-labelledby="orders-title">
+        <div className="orders-toolbar">
+          <h2 id="orders-title">Order history</h2>
           {orders.length > 0 && (
-            <span className="orders-count">
-              {orders.length} {orders.length === 1 ? "order" : "orders"}
-            </span>
+            <input
+              type="search"
+              className="orders-search"
+              value={query}
+              onChange={(event) => updateQuery(event.target.value)}
+              placeholder="Search your orders"
+              aria-label="Search your orders"
+            />
           )}
         </div>
-
-        {isLoading ? (
-          <div className="orders-section" aria-busy="true">
-            <div className="order-skeleton" />
-            <div className="order-skeleton" />
-          </div>
-        ) : orders.length > 0 ? (
-          <div className="orders-section">
-            {orders.map((order) => (
-              <OrderCard key={order.orderId} order={order} />
-            ))}
-          </div>
-        ) : (
-          <div className="empty-orders-section">
-            <p>No orders made yet</p>
-            <p className="empty-orders-hint">
-              When you place an order, it will show up here.
-            </p>
-          </div>
+        {query && results.length > 0 && (
+          <p className="orders-count" role="status">
+            {results.length} of {orders.length} orders
+          </p>
         )}
+        {renderOrders()}
       </section>
-    </main>
+    </div>
   );
 }
